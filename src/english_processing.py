@@ -6,6 +6,7 @@ import enchant
 stemmer = EnglishStemmer()
 d_us = enchant.Dict('en_US')
 d_gb = enchant.Dict('en_GB')
+STREAK_INDICATOR = '🔥'
 
 def shortest_available_stem(word: str):
     return stemmer.stem(word)
@@ -35,3 +36,13 @@ def get_word_candidate(msg: str) -> str | None:
         first_word = msg_tokens[0].lower()
         if is_word_candidate(msg):
             return first_word
+        
+def update_streak_name(username: str, streak_count: int) -> str:
+    streak_info_loc = username.find('🔥')
+    if int(username[streak_info_loc + 1:-1]) == streak_count:
+        return username
+    streak_suffix = " {}{}{}".format(STREAK_INDICATOR, streak_count, STREAK_INDICATOR) if streak_count > 0 else ""
+    if streak_info_loc == -1:
+        return username + streak_suffix
+    else:
+        return username[0:streak_info_loc - 1] + streak_suffix
